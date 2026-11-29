@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "71df5d8e5d8d0962ace5a8d3ff093f54",
+    "content-hash": "53fd90f0528e22b917acee88a16afaa1",
     "packages": [
         {
             "name": "3neti/cash",
@@ -127,16 +127,16 @@
         },
         {
             "name": "3neti/emi-core",
-            "version": "v2.4.0",
+            "version": "v2.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/3neti/emi-core.git",
-                "reference": "ff7572d169496df6dcffd8e61375fb0fa6b924fc"
+                "reference": "5c3e7d2d9439692e0c5e777daf023ba2d414fc6f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/3neti/emi-core/zipball/ff7572d169496df6dcffd8e61375fb0fa6b924fc",
-                "reference": "ff7572d169496df6dcffd8e61375fb0fa6b924fc",
+                "url": "https://api.github.com/repos/3neti/emi-core/zipball/5c3e7d2d9439692e0c5e777daf023ba2d414fc6f",
+                "reference": "5c3e7d2d9439692e0c5e777daf023ba2d414fc6f",
                 "shasum": ""
             },
             "require": {
@@ -176,31 +176,32 @@
             "description": "Provider-agnostic EMI domain: contracts, enums, models, DTOs, events",
             "support": {
                 "issues": "https://github.com/3neti/emi-core/issues",
-                "source": "https://github.com/3neti/emi-core/tree/v2.4.0"
+                "source": "https://github.com/3neti/emi-core/tree/v2.5.0"
             },
-            "time": "2026-11-24T07:51:32+00:00"
+            "time": "2026-11-27T23:45:00+00:00"
         },
         {
             "name": "3neti/emi-netbank",
-            "version": "v2.7.0",
+            "version": "v2.8.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/3neti/emi-netbank.git",
-                "reference": "959d058f1bda915bde7cb492fdb802d82a28750a"
+                "reference": "3688894f564091a5fb2221fe03a889cc11e6a539"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/3neti/emi-netbank/zipball/959d058f1bda915bde7cb492fdb802d82a28750a",
-                "reference": "959d058f1bda915bde7cb492fdb802d82a28750a",
+                "url": "https://api.github.com/repos/3neti/emi-netbank/zipball/3688894f564091a5fb2221fe03a889cc11e6a539",
+                "reference": "3688894f564091a5fb2221fe03a889cc11e6a539",
                 "shasum": ""
             },
             "require": {
-                "3neti/emi-core": "^2.4.0",
+                "3neti/emi-core": "^2.5.0",
                 "3neti/laravel-model-channel": "^1.1",
                 "3neti/merchant": "^1.2",
                 "3neti/money-issuer": "^1.1",
                 "3neti/wallet": "^1.0 || ^2.0@beta",
                 "brick/money": "^0.10.1",
+                "khanamiryan/qrcode-detector-decoder": "^2.0",
                 "laravel/sanctum": "^4.0",
                 "league/omnipay": "^3.2",
                 "lorisleiva/laravel-actions": "^2.9",
@@ -244,9 +245,9 @@
             "description": "NetBank EMI provider adapter for emi-core",
             "support": {
                 "issues": "https://github.com/3neti/emi-netbank/issues",
-                "source": "https://github.com/3neti/emi-netbank/tree/v2.7.0"
+                "source": "https://github.com/3neti/emi-netbank/tree/v2.8.3"
             },
-            "time": "2026-11-24T09:04:44+00:00"
+            "time": "2026-11-28T13:34:12+00:00"
         },
         {
             "name": "3neti/emi-paynamics",
@@ -1735,17 +1736,17 @@
         },
         {
             "name": "3neti/x-change",
-            "version": "v1.12.7",
+            "version": "v1.12.16",
             "source": {
                 "type": "git",
                 "url": "https://github.com/3neti/x-change.git",
-                "reference": "8bce9bc20f3e602cb849c8028c6ef4560605f584"
+                "reference": "0e3c6694906044ca352b23642e7d0de33076227a"
             },
             "require": {
                 "3neti/cash": "^1.3",
                 "3neti/contact": "^1.1",
                 "3neti/emi-core": "^2.4.0",
-                "3neti/emi-netbank": "^2.7.0",
+                "3neti/emi-netbank": "^2.8.0",
                 "3neti/emi-paynamics": "^2.2.0",
                 "3neti/form-flow": "^1.11.0",
                 "3neti/form-handler-document": "^1.0.1",
@@ -1856,7 +1857,7 @@
                 }
             ],
             "description": "X-Change API-first financial product platform for onboarding, wallet, pricing, Pay Code issuance, and redemption workflows.",
-            "time": "2026-11-27T04:01:06+00:00"
+            "time": "2026-11-29T02:19:38+00:00"
         },
         {
             "name": "3neti/x-commerce",
@@ -4961,6 +4962,64 @@
                 }
             ],
             "time": "2026-10-05T12:21:16+00:00"
+        },
+        {
+            "name": "khanamiryan/qrcode-detector-decoder",
+            "version": "2.0.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/khanamiryan/php-qrcode-detector-decoder.git",
+                "reference": "17c570bb39f641cc1c4c41a46177ac491393a01d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/khanamiryan/php-qrcode-detector-decoder/zipball/17c570bb39f641cc1c4c41a46177ac491393a01d",
+                "reference": "17c570bb39f641cc1c4c41a46177ac491393a01d",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.1"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^7.5 | ^8.0 | ^9.0",
+                "rector/rector": "^1.0.4",
+                "symplify/easy-coding-standard": "^11.0",
+                "vimeo/psalm": "^4.24"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "lib/Common/customFunctions.php"
+                ],
+                "psr-4": {
+                    "Zxing\\": "lib/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT",
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "Ashot Khanamiryan",
+                    "email": "a.khanamiryan@gmail.com",
+                    "homepage": "https://github.com/khanamiryan",
+                    "role": "Developer"
+                }
+            ],
+            "description": "QR code decoder / reader",
+            "homepage": "https://github.com/khanamiryan/php-qrcode-detector-decoder/",
+            "keywords": [
+                "barcode",
+                "qr",
+                "zxing"
+            ],
+            "support": {
+                "issues": "https://github.com/khanamiryan/php-qrcode-detector-decoder/issues",
+                "source": "https://github.com/khanamiryan/php-qrcode-detector-decoder/tree/2.0.3"
+            },
+            "time": "2025-06-10T08:44:02+00:00"
         },
         {
             "name": "laravel/fortify",
