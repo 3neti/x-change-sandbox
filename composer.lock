@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "96006034bd8df26815c4efd87572e18e",
+    "content-hash": "c51b2007091fd5dc3f56289cf75ece5a",
     "packages": [
         {
             "name": "3neti/cash",
@@ -1736,11 +1736,11 @@
         },
         {
             "name": "3neti/x-change",
-            "version": "v1.12.19",
+            "version": "v1.12.21",
             "source": {
                 "type": "git",
                 "url": "https://github.com/3neti/x-change.git",
-                "reference": "bea511078f2c68041582c5a0fbd213f1753c1547"
+                "reference": "e4271d5cf8b911c73eb231d4ca1332265d1eaaa3"
             },
             "require": {
                 "3neti/cash": "^1.3",
@@ -1858,7 +1858,7 @@
                 }
             ],
             "description": "X-Change API-first financial product platform for onboarding, wallet, pricing, Pay Code issuance, and redemption workflows.",
-            "time": "2026-12-01T01:26:06+00:00"
+            "time": "2026-12-01T15:17:17+00:00"
         },
         {
             "name": "3neti/x-commerce",
