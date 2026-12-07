@@ -1,0 +1,41 @@
+#!/usr/bin/env php
+<?php
+
+use App\Deployment\Cloud\LaravelCloudAdapterException;
+use App\Deployment\Cloud\LaravelCloudClient;
+use App\Deployment\Cloud\LaravelCloudIssuanceQueueCoverage;
+use App\Deployment\Controller\ContinuousDeploymentException;
+use App\Deployment\Support\SymfonyCommandExecutor;
+use Illuminate\Contracts\Console\Kernel;
+
+require dirname(__DIR__).'/vendor/autoload.php';
+
+$environmentId = $argv[1] ?? '';
+if (count($argv) !== 2 || preg_match('/^env-[a-f0-9-]+$/D', $environmentId) !== 1) {
+    fwrite(STDERR, "Usage: php bin/check-issuance-worker-coverage <cloud-environment-id>\n");
+    exit(1);
+}
+
+$token = getenv('XCHANGE_DEPLOY_WORKER_READ_TOKEN');
+if (! is_string($token) || trim($token) === '') {
+    fwrite(STDERR, "Set XCHANGE_DEPLOY_WORKER_READ_TOKEN to the scoped Cloud inventory credential.\n");
+    exit(1);
+}
+
+$app = require dirname(__DIR__).'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+$executor = new SymfonyCommandExecutor(environment: ['LARAVEL_CLOUD_TOKEN' => $token]);
+$cloud = new LaravelCloudClient($executor);
+
+try {
+    $coverage = (new LaravelCloudIssuanceQueueCoverage($cloud))->check($environmentId, [
+        'connection' => config('queue.default'),
+        'on_demand' => config('x-change.issuance_funding.on_demand.queue', 'x-change-issuance'),
+        'reserve' => config('x-change.reserve_transfer.queue', 'x-change-issuance'),
+    ]);
+} catch (ContinuousDeploymentException|LaravelCloudAdapterException $exception) {
+    fwrite(STDERR, $exception->getMessage().PHP_EOL);
+    exit(1);
+}
+
+fwrite(STDOUT, json_encode($coverage, JSON_THROW_ON_ERROR).PHP_EOL);
