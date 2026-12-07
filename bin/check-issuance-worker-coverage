@@ -6,6 +6,7 @@ use App\Deployment\Cloud\LaravelCloudClient;
 use App\Deployment\Cloud\LaravelCloudIssuanceQueueCoverage;
 use App\Deployment\Controller\ContinuousDeploymentException;
 use App\Deployment\Support\SymfonyCommandExecutor;
+use Dotenv\Dotenv;
 use Illuminate\Contracts\Console\Kernel;
 
 require dirname(__DIR__).'/vendor/autoload.php';
@@ -16,7 +17,8 @@ if (count($argv) !== 2 || preg_match('/^env-[a-f0-9-]+$/D', $environmentId) !== 
     exit(1);
 }
 
-$token = getenv('XCHANGE_DEPLOY_WORKER_READ_TOKEN');
+Dotenv::createImmutable(dirname(__DIR__))->safeLoad();
+$token = $_ENV['XCHANGE_DEPLOY_WORKER_READ_TOKEN'] ?? getenv('XCHANGE_DEPLOY_WORKER_READ_TOKEN');
 if (! is_string($token) || trim($token) === '') {
     fwrite(STDERR, "Set XCHANGE_DEPLOY_WORKER_READ_TOKEN to the scoped Cloud inventory credential.\n");
     exit(1);
