@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "046073f49980dfa32dc9d17fd82649c5",
+    "content-hash": "b01981adde67b913842c4ed63b66f350",
     "packages": [
         {
             "name": "3neti/cash",
@@ -1833,11 +1833,11 @@
         },
         {
             "name": "3neti/x-change",
-            "version": "v1.12.37",
+            "version": "v1.12.38",
             "source": {
                 "type": "git",
                 "url": "https://github.com/3neti/x-change.git",
-                "reference": "6bf8bec528da52c43b0364eb51a1fce4c7fc6c90"
+                "reference": "4bbafa9bbcb4cfbc6f911fdc10f98a6037511058"
             },
             "require": {
                 "3neti/cash": "^1.3",
@@ -1960,7 +1960,7 @@
                 }
             ],
             "description": "X-Change API-first financial product platform for onboarding, wallet, pricing, Pay Code issuance, and redemption workflows.",
-            "time": "2026-12-10T05:51:24+00:00"
+            "time": "2026-12-10T14:10:39+00:00"
         },
         {
             "name": "3neti/x-commerce",
@@ -4439,22 +4439,22 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.17.2",
+            "version": "7.17.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "fb9a458ae0be20eb36c5d16fefdf3ee4e303f080"
+                "reference": "e69909f90dfeee0bd3e170057b18e0e82df030dc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/fb9a458ae0be20eb36c5d16fefdf3ee4e303f080",
-                "reference": "fb9a458ae0be20eb36c5d16fefdf3ee4e303f080",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/e69909f90dfeee0bd3e170057b18e0e82df030dc",
+                "reference": "e69909f90dfeee0bd3e170057b18e0e82df030dc",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "guzzlehttp/promises": "^2.6.2",
-                "guzzlehttp/psr7": "^2.13.6",
+                "guzzlehttp/psr7": "^2.13.7",
                 "php": "^7.2.5 || ^8.0",
                 "psr/http-client": "^1.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0",
@@ -4547,7 +4547,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.17.2"
+                "source": "https://github.com/guzzle/guzzle/tree/7.17.5"
             },
             "funding": [
                 {
@@ -4563,7 +4563,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-01T23:28:22+00:00"
+            "time": "2026-12-09T17:49:47+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -4651,16 +4651,16 @@
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "2.13.6",
+            "version": "2.13.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2"
+                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2",
-                "reference": "2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/efbd6638fa19e42cefbe89ed4f3467ed473991bb",
+                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb",
                 "shasum": ""
             },
             "require": {
@@ -4750,7 +4750,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/2.13.6"
+                "source": "https://github.com/guzzle/psr7/tree/2.13.7"
             },
             "funding": [
                 {
@@ -4766,7 +4766,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-21T23:48:40+00:00"
+            "time": "2026-12-06T00:13:21+00:00"
         },
         {
             "name": "guzzlehttp/uri-template",
