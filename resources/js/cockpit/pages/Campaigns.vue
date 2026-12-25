@@ -128,10 +128,26 @@ type EndpointCampaign = {
         in_progress: number;
         source: string;
     };
+    collection_payments?: Array<{
+        reference: string;
+        amount_minor: number;
+        recognized_at: string;
+        participant_name: string | null;
+        shirt_claim?: boolean;
+        claim_url?: string | null;
+        claim_link_pending?: boolean;
+        claim_delivery?: 'automatic_sms' | 'share_only';
+        shirt_answers?: { color: string; size: string; remarks: string } | null;
+        pay_code?: string | null;
+        pay_code_url?: string | null;
+        claimed?: boolean;
+        sms_status?: string | null;
+        assign_url: string;
+    }> | null;
     payment_progress?: {
         product_key: 'aui_demo_policy' | 'medicard_demo_benefit';
         summary_label: string;
-        payments_received: number;
+        paid_leads: number;
         received_amounts: { currency: string; amount_minor: number }[];
         details_submitted: number;
         demo_summaries_ready: number;
@@ -193,6 +209,7 @@ type CampaignsPageProps = CockpitHeaderPageProps & {
     endpoint_campaign_form?: {
         action_url: string;
         default_timezone: string;
+        shirt_claim_enabled?: boolean;
     };
 };
 
@@ -369,6 +386,15 @@ const endpointForm = useForm({
     capabilities: initialEndpointUsage?.default_capabilities ?? [],
     pay_code_template_id: payCodeTemplates.value[0]?.id ?? null,
     endpoint_slug: '',
+    collection_amount: '',
+    claim_delivery: '',
+    settlement_pay_code: null as true | null,
+    settlement_destination: '',
+    qr_merchant_name: '',
+    shirt_colors: '',
+    shirt_sizes: '',
+    shirt_default_color: '',
+    shirt_default_size: '',
     starts_limit: null as number | null,
     budget_cap_minor: null as number | null,
     starts_at: '',
@@ -603,13 +629,27 @@ function createEndpointCampaign(): void {
         return;
     }
 
-    endpointForm.post(props.endpoint_campaign_form.action_url, {
+    endpointForm.transform((data) => ({
+        ...data,
+        claim_delivery: Number(data.collection_amount) > 0 ? data.claim_delivery : null,
+        settlement_pay_code: Number(data.collection_amount) > 0 ? data.settlement_pay_code : null,
+        settlement_destination: Number(data.collection_amount) > 0 && data.settlement_pay_code ? data.settlement_destination : null,
+    })).post(props.endpoint_campaign_form.action_url, {
         preserveScroll: true,
         onSuccess: () => {
             endpointForm.reset(
                 'title',
                 'description',
                 'endpoint_slug',
+                'collection_amount',
+                'claim_delivery',
+                'settlement_pay_code',
+                'settlement_destination',
+                'qr_merchant_name',
+                'shirt_colors',
+                'shirt_sizes',
+                'shirt_default_color',
+                'shirt_default_size',
                 'starts_limit',
                 'budget_cap_minor',
                 'starts_at',
@@ -619,6 +659,17 @@ function createEndpointCampaign(): void {
             );
         },
     });
+}
+
+const paymentAssignment = useForm({ participant_name: '' });
+
+function assignCollectionPayment(event: SubmitEvent, url: string): void {
+    if (paymentAssignment.processing || !(event.currentTarget instanceof HTMLFormElement)) {
+        return;
+    }
+
+    paymentAssignment.participant_name = String(new FormData(event.currentTarget).get('participant_name') ?? '').trim();
+    paymentAssignment.patch(url, { preserveScroll: true });
 }
 
 function deleteWorksheet(worksheet: CampaignWorksheet): void {
@@ -970,6 +1021,36 @@ async function copyEndpointUrl(url: string): Promise<void> {
     }
 
     await clipboard.writeText(url);
+}
+
+const claimLinkStatus = ref<{ url: string; message: string; showUrl?: boolean } | null>(null);
+
+async function copyClaimLink(url: string): Promise<void> {
+    try {
+        if (!navigator.clipboard?.writeText) {
+            throw new Error('Clipboard unavailable');
+        }
+
+        await copyEndpointUrl(url);
+        claimLinkStatus.value = { url, message: 'Claim link copied.' };
+    } catch {
+        claimLinkStatus.value = { url, message: 'Copy the link below and share it privately.', showUrl: true };
+    }
+}
+
+async function shareClaimLink(url: string): Promise<void> {
+    if (!navigator.share) {
+        await copyClaimLink(url);
+        return;
+    }
+
+    try {
+        await navigator.share({ title: 'Complete your payment details', url });
+    } catch (error) {
+        if (!(error instanceof Error) || error.name !== 'AbortError') {
+            await copyClaimLink(url);
+        }
+    }
 }
 
 function activityLabel(): string {
@@ -1724,15 +1805,68 @@ const updatedRelativeTime = (value: string | null): string =>
                                     data-testid="campaign-payment-progress"
                                     class="space-y-1 text-sm"
                                 >
-                                    <template v-if="campaign.payment_progress">
+                                    <details v-if="campaign.collection_payments" class="space-y-2">
+                                        <summary class="cursor-pointer font-semibold">
+                                            {{ campaign.collection_payments.length }} confirmed payments
+                                        </summary>
+                                        <p v-if="!campaign.collection_payments.length">No payments yet.</p>
+                                        <form
+                                            v-for="payment in campaign.collection_payments"
+                                            :key="payment.reference"
+                                            class="flex flex-wrap items-end gap-2"
+                                            @submit.prevent="assignCollectionPayment($event, payment.assign_url)"
+                                        >
+                                            <span>Paid · {{ campaignMoney(payment.amount_minor, 'PHP') }} · {{ updatedRelativeTime(payment.recognized_at) }} · {{ payment.reference }}</span>
+                                            <Link v-if="payment.pay_code_url" :href="payment.pay_code_url">
+                                                {{ payment.pay_code }} · {{ payment.claimed ? 'Claimed' : payment.shirt_claim ? 'Shirt details pending' : 'Name pending' }}
+                                            </Link>
+                                            <span v-if="payment.pay_code && payment.claim_delivery !== 'share_only'">
+                                                SMS {{ payment.sms_status ? display(payment.sms_status).toLowerCase() : 'not sent' }}
+                                            </span>
+                                            <span v-if="payment.claim_link_pending">Claim link pending</span>
+                                            <div v-if="payment.claim_url && !payment.claimed" class="flex flex-wrap items-center gap-2">
+                                                <button type="button" class="rounded-lg border px-2 py-1" @click="shareClaimLink(payment.claim_url)">Share claim link</button>
+                                                <button type="button" class="rounded-lg border px-2 py-1" @click="copyClaimLink(payment.claim_url)">Copy link</button>
+                                                <template v-if="claimLinkStatus?.url === payment.claim_url">
+                                                    <span role="status">{{ claimLinkStatus.message }}</span>
+                                                    <input v-if="claimLinkStatus.showUrl" :value="payment.claim_url" aria-label="Private claim link" readonly @focus="($event.target as HTMLInputElement).select()" />
+                                                </template>
+                                            </div>
+                                            <dl v-if="payment.shirt_claim && payment.shirt_answers" class="flex flex-wrap gap-3">
+                                                <div><dt>Name</dt><dd>{{ payment.participant_name }}</dd></div>
+                                                <div><dt>Color</dt><dd>{{ payment.shirt_answers.color }}</dd></div>
+                                                <div><dt>Size</dt><dd>{{ payment.shirt_answers.size }}</dd></div>
+                                                <div v-if="payment.shirt_answers.remarks">
+                                                    <dt>Remarks</dt><dd>{{ payment.shirt_answers.remarks }}</dd>
+                                                </div>
+                                            </dl>
+                                            <label v-if="!payment.shirt_claim" class="grid gap-1">
+                                                Name
+                                                <input
+                                                    name="participant_name"
+                                                    :value="payment.participant_name ?? ''"
+                                                    required
+                                                    maxlength="120"
+                                                    class="rounded-lg border px-2 py-1"
+                                                />
+                                            </label>
+                                            <button v-if="!payment.shirt_claim" type="submit" :disabled="paymentAssignment.processing" class="rounded-lg border px-2 py-1">
+                                                Save name
+                                            </button>
+                                        </form>
+                                        <p v-if="paymentAssignment.errors.participant_name" role="alert">
+                                            {{ paymentAssignment.errors.participant_name }}
+                                        </p>
+                                    </details>
+                                    <template v-else-if="campaign.payment_progress">
                                         <p
                                             class="font-semibold text-slate-950 dark:text-slate-50"
                                         >
                                             {{
                                                 campaign.payment_progress
-                                                    .payments_received
+                                                    .paid_leads
                                             }}
-                                            payments received
+                                            {{ campaign.payment_progress.paid_leads === 1 ? 'paid lead' : 'paid leads' }}
                                         </p>
                                         <p
                                             v-for="amount in campaign
@@ -2136,9 +2270,72 @@ const updatedRelativeTime = (value: string | null): string =>
                             </span>
                         </label>
 
-                        <label
-                            class="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200"
-                        >
+                        <div class="grid gap-2">
+                            <label
+                                class="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200"
+                            >
+                                Fixed amount per payment (₱)
+                                <input
+                                    v-model="endpointForm.collection_amount"
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
+                                    class="rounded-lg border px-3 py-2"
+                                />
+                                <span class="text-xs font-normal">Optional. Set an amount to collect on one reusable QR and assign each confirmed payment by name.</span>
+                                <span v-if="endpointForm.errors.collection_amount" class="text-xs text-red-600">{{ endpointForm.errors.collection_amount }}</span>
+                            </label>
+                            <label v-if="Number(endpointForm.collection_amount) > 0" class="grid gap-1">
+                                <span>
+                                    <input v-model="endpointForm.settlement_pay_code" type="checkbox" :true-value="true" :false-value="null" />
+                                    Issue a Settlement Pay Code per payment
+                                </span>
+                            </label>
+                            <label v-if="Number(endpointForm.collection_amount) > 0 && endpointForm.settlement_pay_code" class="grid gap-1">
+                                GCash proceeds destination (optional)
+                                <input v-model="endpointForm.settlement_destination" class="rounded-lg border px-2 py-1" placeholder="instapay.gcash.mobile:09…" />
+                                <span class="text-xs">Leave blank to credit Client Funds.</span>
+                                <span v-if="endpointForm.errors.settlement_destination" role="alert">{{ endpointForm.errors.settlement_destination }}</span>
+                            </label>
+                            <label v-if="Number(endpointForm.collection_amount) > 0" class="grid gap-1">
+                                Claim delivery
+                                <select v-model="endpointForm.claim_delivery" class="rounded-lg border px-2 py-1">
+                                    <option value="">Automatic SMS + Share</option>
+                                    <option value="share_only">Share only</option>
+                                </select>
+                                <span v-if="endpointForm.errors.claim_delivery" role="alert" class="text-xs text-red-600">{{ endpointForm.errors.claim_delivery }}</span>
+                            </label>
+                            <label v-if="Number(endpointForm.collection_amount) > 0" class="grid gap-1">
+                                QR Ph merchant name (optional)
+                                <input v-model="endpointForm.qr_merchant_name" class="rounded-lg border px-2 py-1" />
+                                <span class="text-xs font-normal">Leave blank to use your account’s QR Ph name.</span>
+                                <span v-if="endpointForm.errors.qr_merchant_name" role="alert" class="text-xs text-red-600">{{ endpointForm.errors.qr_merchant_name }}</span>
+                            </label>
+                            <template v-if="endpoint_campaign_form?.shirt_claim_enabled">
+                                <label class="grid gap-1">
+                                    Shirt colors
+                                    <input v-model="endpointForm.shirt_colors" placeholder="White, Navy" class="rounded-lg border px-2 py-1" />
+                                </label>
+                                <label class="grid gap-1">
+                                    Shirt sizes
+                                    <input v-model="endpointForm.shirt_sizes" placeholder="S, M, L, XL" class="rounded-lg border px-2 py-1" />
+                                </label>
+                                <label class="grid gap-1">
+                                    Default shirt color (optional)
+                                    <input v-model="endpointForm.shirt_default_color" placeholder="Blue" class="rounded-lg border px-2 py-1" />
+                                </label>
+                                <label class="grid gap-1">
+                                    Default shirt size (optional)
+                                    <input v-model="endpointForm.shirt_default_size" placeholder="XL" class="rounded-lg border px-2 py-1" />
+                                </label>
+                                <p>Use comma-separated choices. Defaults must be in the matching list. Leave all preferences blank for a name-only claim.</p>
+                                <span v-if="endpointForm.errors.shirt_colors || endpointForm.errors.shirt_sizes || endpointForm.errors.shirt_default_color || endpointForm.errors.shirt_default_size" role="alert" class="text-xs text-red-600">
+                                    {{ endpointForm.errors.shirt_colors || endpointForm.errors.shirt_sizes || endpointForm.errors.shirt_default_color || endpointForm.errors.shirt_default_size }}
+                                </span>
+                            </template>
+                        </div>
+
+                        <label class="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
                             Endpoint slug
                             <input
                                 v-model="endpointForm.endpoint_slug"

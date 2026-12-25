@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "14f329dee648125e930025a89dc79dcb",
+    "content-hash": "e5c1b282739e221bf7c3253da2e53948",
     "packages": [
         {
             "name": "3neti/cash",
@@ -127,16 +127,16 @@
         },
         {
             "name": "3neti/emi-core",
-            "version": "v2.5.0",
+            "version": "v2.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/3neti/emi-core.git",
-                "reference": "5c3e7d2d9439692e0c5e777daf023ba2d414fc6f"
+                "reference": "0a17e3d9c58f7920430412a12bf1fecc77060dd3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/3neti/emi-core/zipball/5c3e7d2d9439692e0c5e777daf023ba2d414fc6f",
-                "reference": "5c3e7d2d9439692e0c5e777daf023ba2d414fc6f",
+                "url": "https://api.github.com/repos/3neti/emi-core/zipball/0a17e3d9c58f7920430412a12bf1fecc77060dd3",
+                "reference": "0a17e3d9c58f7920430412a12bf1fecc77060dd3",
                 "shasum": ""
             },
             "require": {
@@ -176,26 +176,27 @@
             "description": "Provider-agnostic EMI domain: contracts, enums, models, DTOs, events",
             "support": {
                 "issues": "https://github.com/3neti/emi-core/issues",
-                "source": "https://github.com/3neti/emi-core/tree/v2.5.0"
+                "source": "https://github.com/3neti/emi-core/tree/v2.7.0"
             },
-            "time": "2026-11-27T23:45:00+00:00"
+            "time": "2026-12-21T15:16:17+00:00",
+            "published-time": "2026-12-21T15:17:25+00:00"
         },
         {
             "name": "3neti/emi-netbank",
-            "version": "v2.8.3",
+            "version": "v2.11.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/3neti/emi-netbank.git",
-                "reference": "3688894f564091a5fb2221fe03a889cc11e6a539"
+                "reference": "107cd14639561de00020fabd11a18a0198644156"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/3neti/emi-netbank/zipball/3688894f564091a5fb2221fe03a889cc11e6a539",
-                "reference": "3688894f564091a5fb2221fe03a889cc11e6a539",
+                "url": "https://api.github.com/repos/3neti/emi-netbank/zipball/107cd14639561de00020fabd11a18a0198644156",
+                "reference": "107cd14639561de00020fabd11a18a0198644156",
                 "shasum": ""
             },
             "require": {
-                "3neti/emi-core": "^2.5.0",
+                "3neti/emi-core": "^2.7.0",
                 "3neti/laravel-model-channel": "^1.1",
                 "3neti/merchant": "^1.2",
                 "3neti/money-issuer": "^1.1",
@@ -245,9 +246,10 @@
             "description": "NetBank EMI provider adapter for emi-core",
             "support": {
                 "issues": "https://github.com/3neti/emi-netbank/issues",
-                "source": "https://github.com/3neti/emi-netbank/tree/v2.8.3"
+                "source": "https://github.com/3neti/emi-netbank/tree/v2.11.3"
             },
-            "time": "2026-11-28T13:34:12+00:00"
+            "time": "2026-12-23T07:23:38+00:00",
+            "published-time": "2026-12-23T07:25:00+00:00"
         },
         {
             "name": "3neti/emi-paynamics",
@@ -1491,16 +1493,16 @@
         },
         {
             "name": "3neti/wallet",
-            "version": "v2.1.2",
+            "version": "v2.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/3neti/wallet.git",
-                "reference": "a6f90c1211425f3331a81ad2415becac8c1425b5"
+                "reference": "e681db0c3dc68220f406b583a7eb1cb91edb10fc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/3neti/wallet/zipball/a6f90c1211425f3331a81ad2415becac8c1425b5",
-                "reference": "a6f90c1211425f3331a81ad2415becac8c1425b5",
+                "url": "https://api.github.com/repos/3neti/wallet/zipball/e681db0c3dc68220f406b583a7eb1cb91edb10fc",
+                "reference": "e681db0c3dc68220f406b583a7eb1cb91edb10fc",
                 "shasum": ""
             },
             "require": {
@@ -1542,9 +1544,10 @@
             "description": "Custom wallet for X-Change",
             "support": {
                 "issues": "https://github.com/3neti/wallet/issues",
-                "source": "https://github.com/3neti/wallet/tree/v2.1.2"
+                "source": "https://github.com/3neti/wallet/tree/v2.2.0"
             },
-            "time": "2026-12-06T11:13:58+00:00"
+            "time": "2026-12-24T07:44:14+00:00",
+            "published-time": "2026-12-24T07:45:20+00:00"
         },
         {
             "name": "3neti/x-action",
@@ -1833,17 +1836,17 @@
         },
         {
             "name": "3neti/x-change",
-            "version": "v1.12.45",
+            "version": "v1.12.83",
             "source": {
                 "type": "git",
                 "url": "https://github.com/3neti/x-change.git",
-                "reference": "355b418ba6bd0c2b57d349b47dccc48564eb781b"
+                "reference": "87e25cc941f1a730f600933278061d9aa1a79c2c"
             },
             "require": {
                 "3neti/cash": "^1.3",
                 "3neti/contact": "^1.1",
-                "3neti/emi-core": "^2.4.0",
-                "3neti/emi-netbank": "^2.8.0",
+                "3neti/emi-core": "^2.7.0",
+                "3neti/emi-netbank": "^2.11.3",
                 "3neti/emi-paynamics": "^2.2.0",
                 "3neti/form-flow": "^1.11.0",
                 "3neti/form-handler-document": "^1.0.1",
@@ -1862,11 +1865,13 @@
                 "3neti/settlement-envelope-aui": "^1.1",
                 "3neti/settlement-envelope-philhealth": "^1.2",
                 "3neti/voucher": "^1.6.1",
-                "3neti/wallet": "^2.1.2",
+                "3neti/wallet": "^2.2.0",
                 "3neti/x-action": "^1.0",
                 "3neti/x-affiliation": "^0.1.1",
                 "3neti/x-api": "0.1.4",
                 "3neti/x-campaign": "^1.1.4",
+                "3neti/x-cockpit": "0.1.0",
+                "3neti/x-cockpit-default": "0.1.0",
                 "3neti/x-commerce": "^1.5",
                 "3neti/x-feedback": "^1.1.4",
                 "3neti/x-journal": "^1.1",
@@ -1943,6 +1948,9 @@
                 "test:unit": [
                     "php -d memory_limit=2G vendor/bin/pest"
                 ],
+                "lifecycle:escrow-sandbox": [
+                    "APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE=:memory: CACHE_STORE=array QUEUE_CONNECTION=sync php vendor/bin/pest tests/Feature/Reserve/DurableReserveTransferTest.php --filter='isolated 0068' --compact"
+                ],
                 "test:coverage": [
                     "php -d memory_limit=2G vendor/bin/pest --coverage"
                 ]
@@ -1960,7 +1968,69 @@
                 }
             ],
             "description": "X-Change API-first financial product platform for onboarding, wallet, pricing, Pay Code issuance, and redemption workflows.",
-            "time": "2026-12-13T02:43:15+00:00"
+            "time": "2026-12-25T08:02:17+00:00"
+        },
+        {
+            "name": "3neti/x-cockpit",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/3neti/x-cockpit.git",
+                "reference": "f340237ba5a7b93e01b1691fe2d0ab1fa52a5f4e"
+            },
+            "require": {
+                "illuminate/support": "^12.0 || ^13.0",
+                "php": "^8.4"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "LBHurtado\\XCockpit\\CockpitServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "LBHurtado\\XCockpit\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Theme registration and publishing for the Cockpit shell.",
+            "time": "2026-12-16T09:11:06+00:00"
+        },
+        {
+            "name": "3neti/x-cockpit-default",
+            "version": "v0.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/3neti/x-cockpit-default.git",
+                "reference": "63b7d8514bf667436412289792c7bf351925661c"
+            },
+            "require": {
+                "3neti/x-cockpit": "0.1.0",
+                "php": "^8.4"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "LBHurtado\\XCockpitDefault\\DefaultCockpitThemeServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "LBHurtado\\XCockpitDefault\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "The standard Cockpit shell.",
+            "time": "2026-12-16T12:10:28+00:00"
         },
         {
             "name": "3neti/x-commerce",
@@ -19959,5 +20029,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

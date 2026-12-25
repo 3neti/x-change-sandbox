@@ -1964,6 +1964,8 @@ export type CockpitQuickGeneratePageProps = CockpitHeaderPageProps & {
   settlement_rail_capabilities?: CockpitSettlementRailCapabilities;
   pos_voucher?: CockpitVoucherReadModel | null;
   active_on_demand_funding_order?: CockpitOnDemandIssuanceFundingProjection | null;
+  automatic_escrow_url?: string | null;
+  sandbox_escrow_url?: string | null;
   reserve_issuance_index_url?: string | null;
   on_demand_issuance_policy?: {
     enabled: boolean;
@@ -2351,6 +2353,13 @@ export type CockpitPageAuthorization = {
 };
 
 export type CockpitVoucherDetailPageProps = CockpitHeaderPageProps & {
+  revenue_sweep?: {
+    amount_minor: number;
+    status: string;
+    reason: string | null;
+    reference: string | null;
+    provider_transaction_id: string | null;
+  } | null;
   context?: {
     code?: string | null;
   };

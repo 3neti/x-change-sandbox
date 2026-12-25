@@ -44,6 +44,16 @@
         {
             "type": "git",
             "url": "https://github.com/3neti/x-rider.git"
+        },
+        {
+            "name": "x-cockpit",
+            "type": "git",
+            "url": "https://github.com/3neti/x-cockpit.git"
+        },
+        {
+            "name": "x-cockpit-default",
+            "type": "git",
+            "url": "https://github.com/3neti/x-cockpit-default.git"
         }
     ],
     "require": {
@@ -57,7 +67,7 @@
         "3neti/wallet": "^2.0@beta",
         "3neti/x-api": "v0.1.4",
         "3neti/x-api-jetinno": "v0.2.2",
-        "3neti/x-change": "v1.12.45",
+        "3neti/x-change": "v1.12.83",
         "3neti/x-mcp": "^0.3.2",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/fortify": "^1.34",
