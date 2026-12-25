@@ -12,6 +12,7 @@ import { balanceVisibilityKey } from "../balanceVisibility";
 import CockpitIssuanceDiagnosticController from '@/actions/LBHurtado/XChange/Http/Controllers/Web/Cockpit/CockpitIssuanceDiagnosticController';
 import { issuanceFailure, riderUrlError, urlEvidence, type IssuanceFieldError, type RiderUrlPolicy } from '../issuanceErrors';
 import type { PayCodeStampPreviewState } from "../payCodeStampPreview";
+import CockpitAutomaticEscrowIssue from './CockpitAutomaticEscrowIssue.vue';
 import CockpitStampDesigner from './CockpitStampDesigner.vue';
 import CockpitDocumentEditor from './CockpitDocumentEditor.vue';
 import CockpitRiderEditor from './CockpitRiderEditor.vue';
@@ -144,7 +145,7 @@ import CockpitOrderFlowSummary from "./CockpitOrderFlowSummary.vue";
 import CockpitValueUseControl from "./CockpitValueUseControl.vue";
 import type { CockpitValueUseMode } from "./CockpitValueUseControl.vue";
 
-import { useReserveIssuanceProgress, type ReserveIssuance } from "../composables/useReserveIssuanceProgress";
+import { useReserveIssuanceProgress, type ReserveIssuance, type ReserveIssuedVoucher } from "../composables/useReserveIssuanceProgress";
 
 const props = withDefaults(
   defineProps<{
@@ -168,6 +169,8 @@ const props = withDefaults(
     instructionCapabilities?: CockpitInstructionCapabilityReadinessMap;
     settlementRailCapabilities?: CockpitSettlementRailCapabilities;
     activeOnDemandFundingOrder?: CockpitOnDemandIssuanceFundingProjection | null;
+    automaticEscrowUrl?: string | null;
+    sandboxEscrowUrl?: string | null;
     reserveIssuanceIndexUrl?: string | null;
     onDemandIssuancePolicy?: {
       enabled: boolean;
@@ -1125,7 +1128,26 @@ const processing = ref(false);
 const savingCheckoutDraft = ref(false);
 const checkoutDraftToken = ref<string | null>(props.checkoutDraft?.guest_token ?? null);
 const checkoutDraftMessage = ref<string | null>(props.checkoutDraft ? "A saved checkout draft is available in this browser." : null);
-const reserveProgress = useReserveIssuanceProgress(props.reserveIssuanceIndexUrl);
+const reserveProgress = useReserveIssuanceProgress(props.reserveIssuanceIndexUrl, handleReserveIssued, csrfHeader);
+const reserveLastCheckedAt = computed(() =>
+  reserveProgress.issuance.value?.last_checked_at ?? reserveProgress.issuance.value?.escrow_check?.last_checked_at,
+);
+const sandboxEscrowBusy = ref(false);
+const sandboxEscrowError = ref(false);
+
+async function startSandboxEscrow(): Promise<void> {
+  if (!props.sandboxEscrowUrl || sandboxEscrowBusy.value) return;
+  sandboxEscrowBusy.value = true;
+  sandboxEscrowError.value = false;
+  try {
+    await reserveProgress.startEscrow(props.sandboxEscrowUrl, csrfHeader());
+  } catch {
+    sandboxEscrowError.value = true;
+  } finally {
+    sandboxEscrowBusy.value = false;
+  }
+}
+
 let retryAttempt: { signature: string; key: string } | null = null;
 const lastStatus = ref("ready");
 const lastMessage = ref("Ready to issue when the design is complete.");
@@ -5699,11 +5721,11 @@ async function submit(): Promise<void> {
     }
 
     if (body.schema === "x-change.cockpit.reserve-issuance.v1") {
-      reserveProgress.track(body as ReserveIssuance);
       retryAttempt = null;
       lastStatus.value = "processing";
       lastMessage.value = "Preparing your Pay Code. Please do not submit it again.";
       submissionErrors.value = [];
+      reserveProgress.track(body as ReserveIssuance);
       emit("submitSuccess", body);
       return;
     }
@@ -5796,15 +5818,7 @@ async function saveCheckoutDraftFromButton(): Promise<void> {
   }
 }
 
-function handleOnDemandIssued(
-  projection: CockpitOnDemandIssuanceFundingProjection,
-): void {
-  const voucher = projection.order.voucher;
-
-  if (voucher === null) {
-    return;
-  }
-
+function setIssuedVoucherResult(voucher: ReserveIssuedVoucher): void {
   lastResponse.value = {
     status: "issued",
     result: {
@@ -5823,6 +5837,27 @@ function handleOnDemandIssued(
       },
     },
   };
+}
+
+function handleReserveIssued(voucher: ReserveIssuedVoucher): void {
+  setIssuedVoucherResult(voucher);
+  lastStatus.value = "issued";
+  lastMessage.value = "Escrow verified and Pay Code issued.";
+  liveFundingPreflight.value = null;
+  void refreshLiveFundingPreflight();
+  issuedPayCodeDialogOpen.value = true;
+}
+
+function handleOnDemandIssued(
+  projection: CockpitOnDemandIssuanceFundingProjection,
+): void {
+  const voucher = projection.order.voucher;
+
+  if (voucher === null) {
+    return;
+  }
+
+  setIssuedVoucherResult(voucher);
   lastStatus.value = "issued";
   lastMessage.value = "Payment verified and Pay Code issued.";
   onDemandFundingProjection.value = projection;
@@ -7182,6 +7217,20 @@ watch(stampPreviewProjection, (value) => emit("stampPreview", value), { immediat
     data-testid="cockpit-quick-generate-submit-panel"
     @submit.prevent="submit"
   >
+    <CockpitAutomaticEscrowIssue v-if="automaticEscrowUrl" :url="automaticEscrowUrl" :csrf="csrfHeader" :progress="reserveProgress.issuance.value" @track="reserveProgress.track" />
+    <div v-else-if="sandboxEscrowUrl" class="space-y-2">
+      <button
+        type="button"
+        class="rounded-md border px-3 py-2 text-sm"
+        data-testid="cockpit-start-sandbox-escrow"
+        :disabled="sandboxEscrowBusy || reserveProgress.issuance.value?.status === 'processing'"
+        @click="startSandboxEscrow"
+      >
+        {{ sandboxEscrowBusy ? "Starting escrow…" : "Issue approved Pay Code from sandbox escrow" }}
+      </button>
+      <p v-if="sandboxEscrowError" role="alert" class="text-sm">Escrow could not be started. You can check again using this button.</p>
+    </div>
+
     <div
       v-if="templatePickerOpen"
       class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 p-0 sm:items-center sm:p-6"
@@ -7476,13 +7525,43 @@ watch(stampPreviewProjection, (value) => emit("stampPreview", value), { immediat
           </div>
         </div>
         <div v-if="reserveProgress.checking.value || reserveProgress.error.value || reserveProgress.issuance.value" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-900" role="status" data-testid="reserve-issuance-progress">
+          <p v-if="reserveProgress.issuance.value?.submitted_at">
+            Transfer submitted · {{ formatSettlementRailMoney(reserveProgress.issuance.value.amount_minor / 100, reserveProgress.issuance.value.currency) }} ·
+            <time :datetime="reserveProgress.issuance.value.submitted_at">{{ new Date(reserveProgress.issuance.value.submitted_at).toLocaleString() }}</time>
+          </p>
+          <p v-if="reserveLastCheckedAt">
+            Escrow last checked
+            <time :datetime="reserveLastCheckedAt">{{ new Date(reserveLastCheckedAt).toLocaleString() }}</time>
+          </p>
+          <p v-else-if="reserveProgress.issuance.value?.submitted_at && reserveProgress.issuance.value.status === 'processing'">
+            No escrow check recorded yet.
+          </p>
           <p v-if="reserveProgress.checking.value">Checking your Pay Code request…</p>
           <template v-else-if="reserveProgress.error.value">
             <p>We could not check your existing request. Please check again before issuing another Pay Code.</p>
             <button type="button" class="mt-2 underline" @click="reserveProgress.issuance.value ? reserveProgress.refresh() : reserveProgress.restore()">Check again</button>
           </template>
           <template v-else-if="reserveProgress.issuance.value?.status === 'processing'">
-            <p>Your Pay Code is being prepared. Please do not submit it again.</p>
+            <p v-if="!reserveProgress.issuance.value.submitted_at">Your Pay Code is being prepared.</p>
+            <p>Please do not submit it again. The stamp opens automatically once your Pay Code is issued.</p>
+            <template v-if="reserveProgress.issuance.value.check_url">
+              <p v-if="reserveProgress.issuance.value.escrow_check?.outcome === 'deferred'">
+                The bank check was deferred. We’ll check again automatically.
+              </p>
+              <p v-else-if="reserveProgress.issuance.value.escrow_check?.outcome === 'awaiting_evidence'">
+                Waiting for verified bank settlement evidence.
+              </p>
+              <p v-else-if="reserveProgress.issuance.value.escrow_check?.outcome === 'verified'">
+                Escrow verified. Finishing issuance.
+              </p>
+              <p v-if="reserveProgress.escrowError.value || reserveProgress.issuance.value.escrow_check?.outcome === 'check_failed'">
+                The escrow check is temporarily unavailable. Automatic checks continue.
+              </p>
+              <button type="button" class="mt-2 underline" data-testid="reserve-escrow-check"
+                :disabled="reserveProgress.checkingEscrow.value" @click="reserveProgress.checkEscrow()">
+                {{ reserveProgress.checkingEscrow.value ? 'Checking escrow…' : 'Check escrow now' }}
+              </button>
+            </template>
           </template>
           <template v-else-if="reserveProgress.issuance.value?.status === 'needs_review'">
             <p>Your request needs review. Please do not submit it again.</p>
